@@ -9,30 +9,26 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 public class ScreenGame implements Screen {
 
-    final int pointCounterMarginTop = 60;
-    final int pointCounterMarginRight = 400;
-
     MyGdxGame myGdxGame;
-
     Bird bird;
-    PointCounter pointCounter;
-    MovingBackground background;
 
-    int tubeCount = 3;
-    Tube[] tubes;
+    private final int pointCounterMarginTop = 60;
+    private final int pointCounterMarginRight = 400;
+    private PointCounter pointCounter;
+    private MovingBackground background;
+    private int gamePoints;
 
-    int gamePoints;
-    boolean isGameOver;
+    private int tubeCount = 3;
+    private Tube[] tubes;
+    private boolean isGameOver;
 
     ScreenGame(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
-
+        bird = new Bird(0, SCR_HEIGHT / 2, 10, 250, 200);
         initTubes();
         background = new MovingBackground();
-        bird = new Bird(20, SCR_HEIGHT / 2, 10, 250, 200);
         pointCounter = new PointCounter(SCR_WIDTH - pointCounterMarginRight, SCR_HEIGHT - pointCounterMarginTop);
     }
-
 
     @Override
     public void show() {
@@ -42,7 +38,6 @@ public class ScreenGame implements Screen {
 
     @Override
     public void render(float delta) {
-
         if (Gdx.input.justTouched()) {
             bird.onClick();
         }
@@ -53,12 +48,13 @@ public class ScreenGame implements Screen {
             System.out.println("not in field");
             isGameOver = true;
         }
+
         for (Tube tube : tubes) {
             tube.move();
             if (tube.isHit(bird)) {
-                isGameOver = true;
                 System.out.println("hit");
-            } else if (tube.needAddPoint(bird)) {
+                isGameOver = true;
+            } else if (!isGameOver && tube.needAddPoint(bird)) {
                 gamePoints += 1;
                 tube.setPointReceived();
                 System.out.println(gamePoints);
@@ -66,36 +62,36 @@ public class ScreenGame implements Screen {
         }
 
         ScreenUtils.clear(1, 0, 0, 1);
+
         myGdxGame.camera.update();
         myGdxGame.batch.setProjectionMatrix(myGdxGame.camera.combined);
-        myGdxGame.batch.begin();
 
+        myGdxGame.batch.begin();
         background.draw(myGdxGame.batch);
         bird.draw(myGdxGame.batch);
-        for (Tube tube : tubes) tube.draw(myGdxGame.batch);
-        pointCounter.draw(myGdxGame.batch, gamePoints);
 
+        for (Tube tube : tubes) {
+            tube.draw(myGdxGame.batch);
+        }
+
+        pointCounter.draw(myGdxGame.batch, gamePoints);
         myGdxGame.batch.end();
     }
 
     @Override
     public void resize(int width, int height) {
-
     }
 
     @Override
     public void pause() {
-
     }
 
     @Override
     public void resume() {
-
     }
 
     @Override
     public void hide() {
-
     }
 
     @Override
@@ -103,16 +99,17 @@ public class ScreenGame implements Screen {
         bird.dispose();
         background.dispose();
         pointCounter.dispose();
-        for (int i = 0; i < tubeCount; i++) {
-            tubes[i].dispose();
+
+        for (Tube tube : tubes) {
+            tube.dispose();
         }
     }
 
-    void initTubes() {
+    private void initTubes() {
         tubes = new Tube[tubeCount];
+
         for (int i = 0; i < tubeCount; i++) {
             tubes[i] = new Tube(tubeCount, i);
         }
     }
-
 }

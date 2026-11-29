@@ -6,8 +6,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 
 public class PointCounter {
 
-    int x, y;
-    BitmapFont font;
+    private int x, y;
+    private BitmapFont font;
 
     PointCounter(int x, int y) {
         this.x = x;

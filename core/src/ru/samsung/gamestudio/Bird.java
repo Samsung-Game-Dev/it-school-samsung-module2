@@ -1,24 +1,20 @@
 package ru.samsung.gamestudio;
 
-import static ru.samsung.gamestudio.MyGdxGame.SCR_HEIGHT;
-
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 
 public class Bird {
 
-    int x;
-    int y;
-    int width;
-    int height;
+    private int x, y;
+    private int width, height;
 
-    int speed;
-    int jumpHeight;
-    final int maxHeightOfJump = 100;
-    boolean jump = true;
+    private int speed;
+    private int jumpHeight;
+    private final int maxHeightOfJump = 200;
+    private boolean jump;
 
-    int frameCounter;
-    Texture[] framesArray;
+    private int frameCounter;
+    private Texture[] framesArray;
 
     public Bird(int x, int y, int speed, int width, int height) {
         this.x = x;
@@ -36,12 +32,12 @@ public class Bird {
         };
     }
 
-    void onClick() {
+    public void onClick() {
         jump = true;
         jumpHeight = maxHeightOfJump + y;
     }
 
-    void fly() {
+    public void fly() {
         if (y >= jumpHeight) {
             jump = false;
         }
@@ -53,22 +49,43 @@ public class Bird {
         }
     }
 
-    boolean isInField() {
+    public void draw(Batch batch) {
+        int frameMultiplier = 10;
+
+        batch.draw(framesArray[frameCounter / frameMultiplier], x, y, width, height);
+
+        frameCounter++;
+        if (frameCounter == framesArray.length * frameMultiplier) {
+            frameCounter = 0;
+        }
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    public boolean isInField() {
         if (y + height < 0) return false;
-        if (y > SCR_HEIGHT) return false;
+        if (y > MyGdxGame.SCR_HEIGHT) return false;
+
         return true;
     }
 
-    void draw(Batch batch) {
-        int frameMultiplier = 10;
-        batch.draw(framesArray[frameCounter / frameMultiplier], x, y, width, height);
-        if (frameCounter++ == framesArray.length * frameMultiplier - 1) frameCounter = 0;
-    }
-
-    void dispose() {
+    public void dispose() {
         for (Texture texture : framesArray) {
             texture.dispose();
         }
     }
-
 }
